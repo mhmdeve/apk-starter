@@ -39,6 +39,8 @@ jobs:
             find out/bundle -maxdepth 2 -type f -ls >&2 || true
             exit 1
           fi
+          # Meson requires PipeWire's pkg-config metadata during native configuration.
+          apt-get install -y --no-install-recommends libpipewire-0.3-dev
           # GitHub Actions containers do not permit unshare -n (network namespaces).
           # The complete source bundle is prepared before the package build.
           NONET= packaging/ct-build.sh deb "$bundle" "$PWD/out/deb"
