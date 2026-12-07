@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
       - name: Install source bundle dependencies
         run: |
-          apt-get install -y --no-install-recommends meson ninja-build python3 python3-gi             openjdk-21-jdk-headless patchelf
+          apt-get install -y --no-install-recommends meson ninja-build python3 python3-gi openjdk-21-jdk-headless patchelf
       - name: Build Debian package
         run: |
           set -eu
@@ -39,8 +39,9 @@ jobs:
             find out/bundle -maxdepth 2 -type f -ls >&2 || true
             exit 1
           fi
-          # ct-build installs the full Build-Depends set and builds in an isolated network namespace.
-          packaging/ct-build.sh deb "$bundle" "$PWD/out/deb"
+          # GitHub Actions containers do not permit unshare -n (network namespaces).
+          # The complete source bundle is prepared before the package build.
+          NONET= packaging/ct-build.sh deb "$bundle" "$PWD/out/deb"
       - name: Verify package metadata
         run: |
           set -eu
